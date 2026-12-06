@@ -1,0 +1,41 @@
+
+workflows:
+  dopal-ios:
+    name: Dopal iOS IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    integrations:
+      app_store_connect: Dopal Apple Connection
+
+    environment:
+      ios_signing:
+        distribution_type: development
+        bundle_identifier: com.dopal.ios
+
+      vars:
+        XCODE_PROJECT: "Dopal.xcodeproj"
+        XCODE_SCHEME: "Dopal"
+
+      xcode: latest
+
+    scripts:
+      - name: Build Dopal
+        script: |
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Dopal.xcarchive \
+            archive
+
+      - name: Export IPA
+        script: |
+          xcodebuild -exportArchive \
+            -archivePath build/Dopal.xcarchive \
+            -exportPath build/ipa \
+            -exportOptionsPlist ExportOptions.plist
+
+    artifacts:
+      - build/ipa/*.ipa
