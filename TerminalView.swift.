@@ -1,0 +1,178 @@
+
+import SwiftUI
+
+struct ContentView: View {
+    @State private var isBooting = true
+    @State private var selectedTab = 0
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.035, green: 0.035, blue: 0.045)
+                .ignoresSafeArea()
+
+            if isBooting {
+                bootScreen
+            } else {
+                mainInterface
+            }
+        }
+        .preferredColorScheme(.dark)
+        .task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation(.easeInOut(duration: 0.6)) {
+                isBooting = false
+            }
+        }
+    }
+
+    private var bootScreen: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "terminal.fill")
+                .font(.system(size: 54))
+                .foregroundStyle(.red)
+
+            Text("DOPAL")
+                .font(.system(size: 38, weight: .black, design: .rounded))
+                .tracking(7)
+                .foregroundStyle(.white)
+
+            ProgressView()
+                .tint(.red)
+
+            Text("INITIALIZING SYSTEM...")
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(.gray)
+        }
+    }
+
+    private var mainInterface: some View {
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("DOPAL")
+                        .font(.system(size: 27, weight: .black))
+                        .tracking(3)
+
+                    Text("SIMULATED ENVIRONMENT")
+                        .font(.system(size: 9, weight: .medium, design: .monospaced))
+                        .foregroundStyle(.gray)
+                }
+
+                Spacer()
+
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 25))
+                    .foregroundStyle(.red)
+            }
+            .padding()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    dashboardCard
+
+                    Text("QUICK ACCESS")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(.gray)
+
+                    HStack(spacing: 12) {
+                        quickButton("Terminal", icon: "terminal.fill", tab: 1)
+                        quickButton("Packages", icon: "shippingbox.fill", tab: 2)
+                    }
+
+                    HStack(spacing: 12) {
+                        quickButton("Sources", icon: "externaldrive.fill", tab: 2)
+                        quickButton("Settings", icon: "gearshape.fill", tab: 3)
+                    }
+
+                    Text("DOPAL 2.0 • SIMULATOR BUILD")
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(.gray)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 20)
+                }
+                .padding()
+            }
+
+            HStack {
+                tabButton("Home", icon: "house.fill", index: 0)
+                tabButton("Terminal", icon: "terminal.fill", index: 1)
+                tabButton("Packages", icon: "shippingbox.fill", index: 2)
+                tabButton("Settings", icon: "gearshape.fill", index: 3)
+            }
+            .padding(.vertical, 12)
+            .background(Color.white.opacity(0.04))
+        }
+    }
+
+    private var dashboardCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("SYSTEM STATUS")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.gray)
+
+            HStack {
+                Circle()
+                    .fill(.green)
+                    .frame(width: 9, height: 9)
+
+                Text("Dopal is running")
+                    .font(.system(size: 17, weight: .bold))
+            }
+
+            Divider().overlay(.white.opacity(0.15))
+
+            statusRow("Environment", "SIMULATED")
+            statusRow("Version", "2.0.0")
+            statusRow("Security", "ACTIVE")
+        }
+        .padding()
+        .background(Color.white.opacity(0.055))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay {
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(.red.opacity(0.35), lineWidth: 1)
+        }
+    }
+
+    private func statusRow(_ title: String, _ value: String) -> some View {
+        HStack {
+            Text(title).foregroundStyle(.gray)
+            Spacer()
+            Text(value).foregroundStyle(.white)
+                .font(.system(size: 11, weight: .bold, design: .monospaced))
+        }
+    }
+
+    private func quickButton(_ title: String, icon: String, tab: Int) -> some View {
+        Button {
+            selectedTab = tab
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 22))
+                    .foregroundStyle(.red)
+
+                Text(title)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Color.white.opacity(0.055))
+            .clipShape(RoundedRectangle(cornerRadius: 15))
+        }
+    }
+
+    private func tabButton(_ title: String, icon: String, index: Int) -> some View {
+        Button {
+            selectedTab = index
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                Text(title).font(.system(size: 9))
+            }
+            .foregroundStyle(selectedTab == index ? .red : .gray)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
