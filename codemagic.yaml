@@ -32,6 +32,3 @@ workflows:
             -archivePath build/Dopal.xcarchive \
             -exportPath build/ipa \
             -exportOptionsPlist ExportOptions.plist
-
-    artifacts:
-      - build/ipa/*.ipa
