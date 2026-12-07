@@ -9,14 +9,10 @@ workflows:
       app_store_connect: Dopal Apple Connection
 
     environment:
-      ios_signing:
-        distribution_type: development
-        bundle_identifier: com.dopal.ios
 
       vars:
         XCODE_PROJECT: "Dopal.xcodeproj"
         XCODE_SCHEME: "Dopal"
-
       xcode: latest
 
     scripts:
