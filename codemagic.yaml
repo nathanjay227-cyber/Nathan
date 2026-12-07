@@ -25,10 +25,3 @@ workflows:
             -destination 'generic/platform=iOS Simulator' \
             -archivePath build/Dopal.xcarchive \
             archive
-
-      - name: Export IPA
-        script: |
-          xcodebuild -exportArchive \
-            -archivePath build/Dopal.xcarchive \
-            -exportPath build/ipa \
-            -exportOptionsPlist ExportOptions.plist
